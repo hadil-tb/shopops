@@ -145,6 +145,12 @@ spec:
             httpGet:
               path: /health
               port: 8080
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 20
           resources:
             limits:
               memory: 256Mi
@@ -239,11 +245,9 @@ metadata:
   name: carts
 data:
   RETAIL_CART_PERSISTENCE_PROVIDER: dynamodb
-  RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: Items
-  RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
-  AWS_ACCESS_KEY_ID: key
-  AWS_SECRET_ACCESS_KEY: secret
-  RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: http://carts-dynamodb:8000
+  RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: arn:aws:dynamodb:us-east-1:137375157642:table/shopops-carts
+  RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "false"
+  AWS_REGION: us-east-1
 ---
 # Source: retail-store-sample-cart-chart/templates/dynamodb-service.yaml
 apiVersion: v1
@@ -360,6 +364,12 @@ spec:
               path: /actuator/health/readiness
               port: 8080
             initialDelaySeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 20
           resources:
             limits:
               memory: 512Mi
@@ -601,6 +611,12 @@ spec:
               path: /actuator/health/readiness
               port: 8080
             initialDelaySeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 20
           resources:
             limits:
               memory: 512Mi
@@ -856,6 +872,12 @@ spec:
             httpGet:
               path: /health
               port: 8080
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 20
           resources:
             limits:
               memory: 256Mi
@@ -972,7 +994,7 @@ metadata:
     app.kubernetes.io/owner: retail-store-sample
     app.kubernetes.io/managed-by: Helm
 spec:
-  replicas: 1
+  replicas: 2
   strategy:
     rollingUpdate:
       maxUnavailable: 1
@@ -1038,6 +1060,12 @@ spec:
               path: /actuator/health/readiness
               port: 8080
             initialDelaySeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 20
           resources:
             limits:
               memory: 512Mi
@@ -1051,4 +1079,3 @@ spec:
         - name: tmp-volume
           emptyDir:
             medium: Memory
-
