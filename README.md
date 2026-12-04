@@ -38,6 +38,73 @@ See the [features documentation](./docs/features.md) for more information.
 
 The application has been deliberately over-engineered to generate multiple de-coupled components. These components generally have different infrastructure dependencies, and may support multiple "backends" (example: Carts service supports MongoDB or DynamoDB).
 
+# ShopOps
+
+A cloud-native retail application demonstrating DevOps,
+Infrastructure as Code, CI/CD, monitoring, and autoscaling
+using AWS and Kubernetes.
+
+## Architecture
+
+ShopOps uses a multi-account AWS architecture.
+
+### Account A - Application and Compute
+- VPC and networking
+- Amazon EKS
+- ShopOps microservices
+- Amazon ECR
+- Jenkins CI/CD
+- Prometheus and Grafana
+
+### Account B - Data and Operations
+- Amazon S3 application storage
+- Amazon DynamoDB application databases
+- AWS Lambda incident processing
+- Amazon SNS notifications
+- Incident and report storage
+
+Cross-account communication will be configured
+using authorized AWS IAM permissions.
+
+### Terraform State Management
+- Account A has its own S3 state bucket.
+- Account B has its own S3 state bucket.
+- S3 versioning is enabled.
+- Terraform S3-native state locking is used.
+
+## Prerequisites
+- AWS Academy Learner Lab (two accounts)
+- AWS CLI
+- Terraform
+- Docker
+- kubectl
+- Helm
+- Git
+
+## How to deploy (step by step)
+1. Configure AWS credentials for both accounts.
+2. Deploy Account A base infrastructure.
+3. Deploy Account B data infrastructure.
+4. Configure and test cross-account access.
+5. Deploy Amazon EKS.
+6. Deploy ShopOps microservices.
+7. Configure Jenkins CI/CD.
+8. Deploy monitoring and alerting.
+
+## How to destroy (cleanup)
+1. Delete Kubernetes LoadBalancer services.
+2. Delete persistent volumes and monitoring resources.
+3. Destroy temporary EKS infrastructure.
+4. Remove temporary resources in both AWS accounts.
+5. Preserve Terraform state buckets and required application data.
+
+## Cost notes
+- Each AWS account has a $50 Learner Lab budget.
+- Monitor both budgets before and after each session.
+- EKS and EC2 resources are used only when needed.
+- Temporary infrastructure must be cleaned up after testing.
+- See docs/budget-log.md for budget tracking.
+
 ![Architecture](/docs/images/architecture.png)
 
 | Component                  | Language | Container Image                                                             | Helm Chart                                                                        | Description                             |
