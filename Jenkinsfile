@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -22,10 +23,10 @@ pipeline {
         stage('Prepare') {
             steps {
                 script {
-                    env.AWS_ACCOUNT = sh(
-                        script: 'aws sts get-caller-identity --query Account --output text',
+                    env.AWS_ACCOUNT = bat(
+                        script: '@aws sts get-caller-identity --query Account --output text',
                         returnStdout: true
-                    ).trim()
+                    ).trim().readLines().last()
 
                     env.ECR_REPO = "${env.AWS_ACCOUNT}.dkr.ecr.${env.AWS_REGION}.amazonaws.com/retail-ui"
                     env.IMAGE_URI = "${env.ECR_REPO}:${env.BUILD_NUMBER}"
@@ -38,28 +39,29 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t "$IMAGE_URI" src/ui'
+                bat 'docker build -t "%IMAGE_URI%" src/ui'
             }
         }
 
         stage('Trivy Scan') {
             steps {
-                sh '''
-                    trivy image --no-progress \
-                        --severity HIGH,CRITICAL \
-                        --exit-code 0 \
-                        "$IMAGE_URI"
+                bat '''
+                    trivy image --no-progress ^
+                        --severity HIGH,CRITICAL ^
+                        --exit-code 0 ^
+                        "%IMAGE_URI%"
                 '''
             }
         }
 
         stage('Push to ECR') {
             steps {
-                sh '''
-                    aws ecr get-login-password --region "$AWS_REGION" |
-                        docker login --username AWS --password-stdin "$ECR_REPO"
+                bat '''
+                    aws ecr get-login-password --region "%AWS_REGION%" > ecr-password.txt
+                    docker login --username AWS --password-stdin "%ECR_REPO%" < ecr-password.txt
+                    del ecr-password.txt
 
-                    docker push "$IMAGE_URI"
+                    docker push "%IMAGE_URI%"
                 '''
             }
         }
@@ -69,19 +71,17 @@ pipeline {
                 expression { params.DEPLOY }
             }
             steps {
-                sh '''
-                    aws eks update-kubeconfig \
-                        --region "$AWS_REGION" \
-                        --name "$EKS_CLUSTER"
+                bat '''
+                    aws eks update-kubeconfig --region "%AWS_REGION%" --name "%EKS_CLUSTER%"
 
-                    kubectl set image deployment/ui \
-                        ui="$IMAGE_URI" \
-                        -n retail
+                    kubectl set image deployment/ui ui="%IMAGE_URI%" -n retail
 
-                    if ! kubectl rollout status deployment/ui -n retail --timeout=180s; then
+                    kubectl rollout status deployment/ui -n retail --timeout=180s
+
+                    if errorlevel 1 (
                         kubectl rollout undo deployment/ui -n retail
-                        exit 1
-                    fi
+                        exit /b 1
+                    )
                 '''
             }
         }
@@ -89,7 +89,7 @@ pipeline {
 
     post {
         always {
-            sh 'docker image rm -f "$IMAGE_URI" 2>/dev/null || true'
+            bat 'docker image rm -f "%IMAGE_URI%" 2>nul || exit /b 0'
             deleteDir()
         }
     }
