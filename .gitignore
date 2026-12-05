@@ -42,4 +42,10 @@ screenshots
 !.yarn/plugins
 !.yarn/releases
 !.yarn/sdks
-!.yarn/versions
+!.yarn/versions.terraform/
+*.tfstate*
+*.tfplan
+*-plan
+*.zip
+*.backup
+terraform/lib/eks/vendor/
