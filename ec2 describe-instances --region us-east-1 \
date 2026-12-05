@@ -1,0 +1,57 @@
+[1mdiff --git a/terraform/account-a/base/main.tf b/terraform/account-a/base/main.tf[m
+[1mindex 9d4c268..36c90d9 100644[m
+[1m--- a/terraform/account-a/base/main.tf[m
+[1m+++ b/terraform/account-a/base/main.tf[m
+[36m@@ -7,8 +7,8 @@[m [mterraform {[m
+       version = "~> 5.60"[m
+     }[m
+   }[m
+[31m-[m
+   backend "s3" {[m
+[32m+[m[32m    bucket       = "shopops-tfstate-637423405680"[m
+     key          = "shopops/account-a/base/terraform.tfstate"[m
+     region       = "us-east-1"[m
+     encrypt      = true[m
+[36m@@ -16,25 +16,25 @@[m [mterraform {[m
+   }[m
+ }[m
+ [m
+[31m-provider "aws" {[m
+[31m-  region = "us-east-1"[m
+[31m-}[m
+[32m+[m[32m  provider "aws" {[m
+[32m+[m[32m    region = "us-east-1"[m
+[32m+[m[32m  }[m
+ [m
+[31m-data "aws_caller_identity" "current" {}[m
+[32m+[m[32m  data "aws_caller_identity" "current" {}[m
+ [m
+[31m-data "aws_availability_zones" "available" {[m
+[31m-  state = "available"[m
+[31m-}[m
+[32m+[m[32m  data "aws_availability_zones" "available" {[m
+[32m+[m[32m    state = "available"[m
+[32m+[m[32m  }[m
+ [m
+[31m-locals {[m
+[31m-  account_id = data.aws_caller_identity.current.account_id[m
+[31m-  azs        = slice(data.aws_availability_zones.available.names, 0, 2)[m
+[32m+[m[32m  locals {[m
+[32m+[m[32m    account_id = data.aws_caller_identity.current.account_id[m
+[32m+[m[32m    azs        = slice(data.aws_availability_zones.available.names, 0, 2)[m
+ [m
+[31m-  cluster_name = "eks-shopops"[m
+[32m+[m[32m    cluster_name = "eks-shopops"[m
+ [m
+[31m-  common_tags = {[m
+[31m-    Project     = "ShopOps"[m
+[31m-    Environment = "development"[m
+[31m-    ManagedBy   = "Terraform"[m
+[32m+[m[32m    common_tags = {[m
+[32m+[m[32m      Project     = "ShopOps"[m
+[32m+[m[32m      Environment = "development"[m
+[32m+[m[32m      ManagedBy   = "Terraform"[m
+[32m+[m[32m    }[m
+   }[m
+[31m-}[m
+\ No newline at end of file[m
